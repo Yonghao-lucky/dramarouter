@@ -23,6 +23,7 @@ import { SystemWebhooksSection } from '../integrations/system-webhooks-section'
 import { WorkerSettingsSection } from '../integrations/worker-settings-section'
 import { LogSettingsSection } from '../maintenance/log-settings-section'
 import { PerformanceSection } from '../maintenance/performance-section'
+import { RequestRecordSection } from '../maintenance/request-record-section'
 import { UpdateCheckerSection } from '../maintenance/update-checker-section'
 import type { OperationsSettings } from '../types'
 import { createSectionRegistry } from '../utils/section-registry'
@@ -129,6 +130,29 @@ const OPERATIONS_SECTIONS = [
             settings['performance_setting.monitor_memory_threshold'] ?? 90,
           'performance_setting.monitor_disk_threshold':
             settings['performance_setting.monitor_disk_threshold'] ?? 95,
+        }}
+      />
+    ),
+  },
+  {
+    id: 'request-record',
+    titleKey: 'Request Records',
+    build: (settings: OperationsSettings) => (
+      <RequestRecordSection
+        defaultValues={{
+          enabled: settings['request_record_setting.enabled'] ?? false,
+          record_response_body:
+            settings['request_record_setting.record_response_body'] ?? true,
+          retention_days:
+            settings['request_record_setting.retention_days'] ?? 7,
+          max_total_gb: settings['request_record_setting.max_total_gb'] ?? 300,
+          min_free_disk_gb:
+            settings['request_record_setting.min_free_disk_gb'] ?? 50,
+          max_body_mb: settings['request_record_setting.max_body_mb'] ?? 5,
+          memory_budget_mb:
+            settings['request_record_setting.memory_budget_mb'] ?? 512,
+          redact_headers:
+            settings['request_record_setting.redact_headers'] ?? true,
         }}
       />
     ),

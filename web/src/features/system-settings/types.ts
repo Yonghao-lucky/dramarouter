@@ -400,6 +400,14 @@ export type OperationsSettings = {
   'perf_metrics_setting.flush_interval': number
   'perf_metrics_setting.bucket_time': 'hour' | 'minute' | '5min'
   'perf_metrics_setting.retention_days': number
+  'request_record_setting.enabled': boolean
+  'request_record_setting.record_response_body': boolean
+  'request_record_setting.retention_days': number
+  'request_record_setting.max_total_gb': number
+  'request_record_setting.min_free_disk_gb': number
+  'request_record_setting.max_body_mb': number
+  'request_record_setting.memory_budget_mb': number
+  'request_record_setting.redact_headers': boolean
 }
 
 export type SecuritySettings = {
@@ -491,4 +499,32 @@ export type UpstreamRatiosResponse = {
     prices: PricingSyncModels
     test_results: TestResult[]
   }
+}
+
+export type RequestRecordStatus = {
+  enabled: boolean
+  dir: string
+  used_bytes: number
+  file_count: number
+  /** Unix seconds; 0 when there are no records. */
+  oldest_at: number
+  written: number
+  dropped: number
+  write_failures: number
+  paused: boolean
+  paused_reason: string
+  memory_used_bytes: number
+  disk_total_bytes: number
+  disk_free_bytes: number
+  last_error: string
+  /** Records waiting to be written to disk. */
+  queue_length: number
+  /** Effective storage cap in bytes. */
+  max_total_bytes: number
+  /** Effective retention in seconds. */
+  retention_seconds: number
+}
+
+export type ClearRequestRecordsResult = {
+  removed_bytes: number
 }

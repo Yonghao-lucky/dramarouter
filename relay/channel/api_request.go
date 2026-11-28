@@ -18,6 +18,7 @@ import (
 	"github.com/QuantumNous/new-api/relay/helper"
 	"github.com/QuantumNous/new-api/relaykit/types"
 	"github.com/QuantumNous/new-api/service"
+	"github.com/QuantumNous/new-api/service/requestrecord"
 	"github.com/QuantumNous/new-api/setting/operation_setting"
 
 	"github.com/bytedance/gopkg/util/gopool"
@@ -529,14 +530,20 @@ func doRequest(c *gin.Context, req *http.Request, info *common.RelayInfo) (*http
 		}
 	}
 
+	// 请求记录：此时请求头已按渠道配置与 Header Override 最终确定。
+	// 未开启记录时返回 nil，后续调用均为空操作。
+	upstreamRecord := requestrecord.BeginUpstream(c, req)
 	resp, err := relayClient.Do(req)
 	if err != nil {
+		upstreamRecord.Failed(err)
 		logger.LogError(c, "do request failed: "+err.Error())
 		return nil, types.NewError(err, types.ErrorCodeDoRequestFailed, types.ErrOptionWithHideErrMsg("upstream error: do request failed"))
 	}
 	if resp == nil {
+		upstreamRecord.Failed(errors.New("resp is nil"))
 		return nil, errors.New("resp is nil")
 	}
+	upstreamRecord.WrapResponse(resp)
 	if common2.DebugEnabled {
 		policy := service.NormalizeHTTPTransportPolicy(info.ChannelSetting)
 		logger.LogDebug(c, fmt.Sprintf(

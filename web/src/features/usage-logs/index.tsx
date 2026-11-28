@@ -27,8 +27,11 @@ import { CacheStatsDialog } from '@/features/system-settings/general/channel-aff
 import { WebhookDialog } from '@/features/webhooks/components/webhook-dialog'
 import { WebhookSettingsButton } from '@/features/webhooks/components/webhook-settings-button'
 import { useSidebarConfig } from '@/hooks/use-sidebar-config'
+import { ROLE } from '@/lib/roles'
+import { useAuthStore } from '@/stores/auth-store'
 
 import { UserInfoDialog } from './components/dialogs/user-info-dialog'
+import { RequestRecordLookup } from './components/request-record-lookup'
 import {
   type LogsViewScope,
   UsageLogsProvider,
@@ -75,6 +78,9 @@ function UsageLogsContent() {
     setAffinityDialogOpen,
   } = useUsageLogsContext()
   const { canManageScope, viewScope, setViewScope } = useLogsViewScope()
+  const isRoot = useAuthStore(
+    (state) => state.auth.user?.role === ROLE.SUPER_ADMIN
+  )
   const tabNavGroups = useMemo<NavGroup[]>(
     () => [
       {
@@ -131,8 +137,9 @@ function UsageLogsContent() {
         <SectionPageLayout.Title>
           {t(pageMeta.titleKey)}
         </SectionPageLayout.Title>
-        {(canManageScope || activeCategory === 'task') && (
+        {(canManageScope || activeCategory === 'task' || isRoot) && (
           <SectionPageLayout.Actions>
+            {isRoot && <RequestRecordLookup />}
             {activeCategory === 'task' && (
               <WebhookSettingsButton
                 scope='tasks'

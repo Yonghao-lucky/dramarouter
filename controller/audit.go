@@ -29,6 +29,8 @@ var auditContentTemplates = map[string]string{
 	"user.passkey_delete":    "Deleted a passkey",
 	"user.reset_passkey":     "Reset the user passkey",
 	"option.update":          "Updated system setting ${key}",
+	"request_record.view":    "Viewed request record ${request_id}",
+	"request_record.clear":   "Cleared all request records (${removed_bytes} bytes)",
 	"storage.profile_create": "Created storage profile ${name} (ID: ${id}, type: ${type})",
 	"storage.profile_update": "Updated storage profile ${name} (ID: ${id})",
 	"storage.profile_delete": "Archived storage profile (ID: ${id})",

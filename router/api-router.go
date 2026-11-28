@@ -355,6 +355,14 @@ func SetApiRouter(router *gin.Engine) {
 		apiRouter.GET("/subscription/epay/notify", controller.SubscriptionEpayNotify)
 		apiRouter.GET("/subscription/epay/return", controller.SubscriptionEpayReturn)
 		apiRouter.POST("/subscription/epay/return", anonymousRequestBodyLimit, controller.SubscriptionEpayReturn)
+		requestRecordRoute := apiRouter.Group("/request-record")
+		requestRecordRoute.Use(middleware.RootAuth())
+		{
+			requestRecordRoute.GET("/status", controller.GetRequestRecordStatus)
+			requestRecordRoute.GET("/record", controller.GetRequestRecord)
+			requestRecordRoute.DELETE("", controller.ClearRequestRecords)
+		}
+
 		optionRoute := apiRouter.Group("/option")
 		optionRoute.Use(middleware.RootAuth())
 		{

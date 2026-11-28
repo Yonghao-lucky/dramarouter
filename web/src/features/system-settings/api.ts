@@ -19,10 +19,12 @@ For commercial licensing, please contact support@quantumnous.com
 import { api } from '@/lib/api'
 
 import type {
+  ClearRequestRecordsResult,
   ConfirmPaymentComplianceResponse,
   FetchUpstreamRatiosRequest,
   LogCleanupTask,
   RequestBodyArchiveTask,
+  RequestRecordStatus,
   SystemOptionsResponse,
   SystemTaskListResponse,
   SystemTaskResponse,
@@ -31,6 +33,8 @@ import type {
   UpstreamChannelsResponse,
   UpstreamRatiosResponse,
 } from './types'
+
+type ApiEnvelope<T> = { success: boolean; message?: string; data?: T }
 
 export async function getSystemOptions() {
   const res = await api.get<SystemOptionsResponse>('/api/option/')
@@ -127,6 +131,22 @@ export async function fetchUpstreamRatios(request: FetchUpstreamRatiosRequest) {
   const res = await api.post<UpstreamRatiosResponse>(
     '/api/ratio_sync/fetch',
     request
+  )
+  return res.data
+}
+
+export async function getRequestRecordStatus() {
+  const res = await api.get<ApiEnvelope<RequestRecordStatus>>(
+    '/api/request-record/status',
+    { disableDuplicate: true, skipErrorHandler: true }
+  )
+  return res.data
+}
+
+export async function clearRequestRecords() {
+  const res = await api.delete<ApiEnvelope<ClearRequestRecordsResult>>(
+    '/api/request-record',
+    { skipBusinessError: true, skipErrorHandler: true }
   )
   return res.data
 }
