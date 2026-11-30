@@ -50,6 +50,7 @@ import {
   Info,
   LogIn,
 } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Dialog } from '@/components/dialog'
@@ -61,7 +62,9 @@ import { DynamicPricingBreakdown } from '@/features/pricing/components/dynamic-p
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard'
 import { formatBillingCurrencyFromUSD } from '@/lib/currency'
 import { formatLogQuota, formatTokens, formatUseTime } from '@/lib/format'
+import { ROLE } from '@/lib/roles'
 import { cn } from '@/lib/utils'
+import { useAuthStore } from '@/stores/auth-store'
 
 import type { UsageLog } from '../../data/schema'
 import {
@@ -84,6 +87,7 @@ import {
   isTimingLogType,
 } from '../../lib/utils'
 import { USAGE_BILLING_PATH, type LogOtherData } from '../../types'
+import { RequestRecordViewer } from './request-record-viewer'
 import { UsageLogRequestBodySection } from './usage-log-request-body-section'
 
 // Maps a channel-update changed-field token (as recorded by the backend audit)
@@ -544,6 +548,10 @@ interface DetailsDialogProps {
 export function DetailsDialog(props: DetailsDialogProps) {
   const { t } = useTranslation()
   const { copiedText, copyToClipboard } = useCopyToClipboard({ notify: false })
+  const isRoot = useAuthStore(
+    (state) => state.auth.user?.role === ROLE.SUPER_ADMIN
+  )
+  const [recordOpen, setRecordOpen] = useState(false)
   const details = props.log.content ?? ''
   const other = parseLogOther(props.log.other)
   const typeConfig = getLogTypeConfig(props.log.type)
@@ -718,6 +726,23 @@ export function DetailsDialog(props: DetailsDialogProps) {
               value={props.log.request_id}
               mono
             />
+          )}
+          {isRoot && props.log.request_id && (
+            <div className='flex justify-end'>
+              <Button
+                type='button'
+                variant='outline'
+                size='sm'
+                onClick={() => setRecordOpen(true)}
+              >
+                {t('View request record')}
+              </Button>
+              <RequestRecordViewer
+                requestId={props.log.request_id}
+                open={recordOpen}
+                onOpenChange={setRecordOpen}
+              />
+            </div>
           )}
           {props.log.upstream_request_id && (
             <DetailRow

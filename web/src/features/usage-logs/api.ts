@@ -26,6 +26,8 @@ import type {
   GetLogStatsResponse,
   GetMidjourneyLogsParams,
   GetTaskLogsParams,
+  RequestRecord,
+  RequestRecordLookupResult,
   UserInfo,
 } from './types'
 
@@ -129,3 +131,56 @@ export const getAllTaskLogs = (params: GetTaskLogsParams) =>
 
 export const getUserTaskLogs = (params: GetTaskLogsParams) =>
   fetchLogs('/api/task', params, false)
+
+// ============================================================================
+// Request Record API (root only)
+// ============================================================================
+
+/**
+ * Loads one on-disk request record. A missing record (disabled, expired or
+ * cleaned up) resolves to `not_found` instead of throwing so the viewer can
+ * show a friendly explanation; every other failure throws.
+ */
+export async function getRequestRecord(
+  requestId: string
+): Promise<RequestRecordLookupResult> {
+  const res = await api.get<{
+    success: boolean
+    message?: string
+    data?: RequestRecord
+  }>('/api/request-record/record', {
+    params: { request_id: requestId },
+    disableDuplicate: true,
+    skipBusinessError: true,
+    skipErrorHandler: true,
+    validateStatus: (status) =>
+      (status >= 200 && status < 300) || status === 404,
+  })
+  if (res.status === 404) return { kind: 'not_found' }
+  if (!res.data.success || !res.data.data) {
+    throw new Error(res.data.message || 'Request failed')
+  }
+  return { kind: 'found', record: res.data.data }
+}
+
+/**
+ * Downloads the complete record JSON. Goes through the authenticated client
+ * (bearer token) instead of a bare link so it works for every sign-in method.
+ */
+export async function downloadRequestRecord(requestId: string): Promise<void> {
+  const res = await api.get<Blob>('/api/request-record/record', {
+    params: { request_id: requestId, download: 1 },
+    responseType: 'blob',
+    disableDuplicate: true,
+    skipBusinessError: true,
+  })
+  const blobUrl = URL.createObjectURL(res.data)
+  try {
+    const anchor = document.createElement('a')
+    anchor.href = blobUrl
+    anchor.download = `${requestId}.json`
+    anchor.click()
+  } finally {
+    URL.revokeObjectURL(blobUrl)
+  }
+}

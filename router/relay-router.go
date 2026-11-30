@@ -7,6 +7,7 @@ import (
 	"github.com/QuantumNous/new-api/relay"
 	moonshotfacade "github.com/QuantumNous/new-api/relay/facade/moonshot"
 	"github.com/QuantumNous/new-api/relaykit/types"
+	"github.com/QuantumNous/new-api/service/requestrecord"
 
 	"github.com/gin-gonic/gin"
 )
@@ -77,6 +78,7 @@ func SetRelayRouter(router *gin.Engine) {
 	moonshotRelayRouter.Use(moonshotfacade.Middleware())
 	moonshotRelayRouter.Use(middleware.RouteTag("relay"))
 	moonshotRelayRouter.Use(middleware.SystemPerformanceCheck())
+	moonshotRelayRouter.Use(requestrecord.Middleware())
 	moonshotRelayRouter.Use(middleware.TokenAuth())
 	moonshotRelayRouter.Use(middleware.ModelRequestRateLimit())
 	moonshotRelayRouter.Use(middleware.Distribute())
@@ -120,6 +122,7 @@ func SetRelayRouter(router *gin.Engine) {
 	relayV1Router := router.Group("/v1")
 	relayV1Router.Use(middleware.RouteTag("relay"))
 	relayV1Router.Use(middleware.SystemPerformanceCheck())
+	relayV1Router.Use(requestrecord.Middleware())
 	relayV1Router.Use(middleware.TokenAuth())
 	relayV1Router.Use(middleware.ModelRequestRateLimit())
 
@@ -248,6 +251,7 @@ func SetRelayRouter(router *gin.Engine) {
 	relayGeminiRouter := router.Group("/v1beta")
 	relayGeminiRouter.Use(middleware.RouteTag("relay"))
 	relayGeminiRouter.Use(middleware.SystemPerformanceCheck())
+	relayGeminiRouter.Use(requestrecord.Middleware())
 	relayGeminiRouter.Use(middleware.TokenAuth())
 	relayGeminiRouter.Use(middleware.ModelRequestRateLimit())
 	relayGeminiRouter.Use(middleware.Distribute())
@@ -261,6 +265,7 @@ func SetRelayRouter(router *gin.Engine) {
 	volcNativeRouter := router.Group("/api/v3")
 	volcNativeRouter.Use(middleware.RouteTag("relay"))
 	volcNativeRouter.Use(middleware.SystemPerformanceCheck())
+	volcNativeRouter.Use(requestrecord.Middleware())
 	volcNativeRouter.Use(middleware.TokenAuth())
 	volcNativeRouter.Use(middleware.ModelRequestRateLimit())
 	{

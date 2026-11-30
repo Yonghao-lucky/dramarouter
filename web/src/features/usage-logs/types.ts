@@ -474,3 +474,110 @@ export interface UserInfo {
   aff_quota?: number
   remark?: string
 }
+
+// ============================================================================
+// Request Record Types (root-only on-disk request records)
+// ============================================================================
+
+export type RequestRecordHeaders = Record<string, string[]>
+
+/** Why a body was not stored. Unknown values are rendered verbatim. */
+export type RequestRecordBodySkipReason =
+  | 'memory_budget'
+  | 'multipart'
+  | 'disabled'
+  | 'not_read'
+
+export interface RequestRecordBody {
+  /** Body text. When `truncated`, only the head of the body. */
+  text?: string
+  /** Only present when `truncated`: the end of the body. */
+  tail?: string
+  content_type?: string
+  /** Original body size in bytes. */
+  size: number
+  truncated?: boolean
+  omitted_bytes?: number
+  binary?: boolean
+  skipped?: RequestRecordBodySkipReason | string
+}
+
+export interface RequestRecordOverview {
+  request_id: string
+  node: string
+  /** Unix milliseconds. */
+  started_at: number
+  /** Unix milliseconds. */
+  finished_at: number
+  duration_ms: number
+  method: string
+  path: string
+  client_ip: string
+  user_id?: number
+  token_id?: number
+  token_name?: string
+  model?: string
+  group?: string
+  status: number
+  is_stream: boolean
+  retry_count: number
+  any_body_truncated?: boolean
+}
+
+export interface RequestRecordClientRequest {
+  headers: RequestRecordHeaders
+  query?: string
+  body: RequestRecordBody
+}
+
+export interface RequestRecordUpstreamAttempt {
+  attempt: number
+  channel_id: number
+  channel_name?: string
+  channel_type?: number
+  url: string
+  method: string
+  started_at: number
+  first_byte_ms?: number
+  duration_ms: number
+  request_headers: RequestRecordHeaders
+  request_body: RequestRecordBody
+  /** 0 means no upstream response was received; see `error`. */
+  status: number
+  proto?: string
+  response_headers?: RequestRecordHeaders
+  response_body: RequestRecordBody
+  error?: string
+}
+
+export interface RequestRecordStream {
+  end_reason: string
+  end_error?: string
+  saw_terminator: boolean
+  chunk_count: number
+  first_chunk_ms?: number
+  last_chunk_ms?: number
+  client_disconnected?: boolean
+}
+
+export interface RequestRecordClientResponse {
+  status: number
+  headers: RequestRecordHeaders
+  body: RequestRecordBody
+  written_bytes: number
+}
+
+export interface RequestRecord {
+  version: number
+  overview: RequestRecordOverview
+  client_request: RequestRecordClientRequest
+  upstream_attempts: RequestRecordUpstreamAttempt[]
+  stream?: RequestRecordStream
+  client_response: RequestRecordClientResponse
+  redacted: boolean
+  notes?: string[]
+}
+
+export type RequestRecordLookupResult =
+  | { kind: 'found'; record: RequestRecord }
+  | { kind: 'not_found' }

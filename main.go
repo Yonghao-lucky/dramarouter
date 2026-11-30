@@ -33,6 +33,7 @@ import (
 	"github.com/QuantumNous/new-api/service"
 	assetLibraryService "github.com/QuantumNous/new-api/service/assetlibrary"
 	"github.com/QuantumNous/new-api/service/authz"
+	"github.com/QuantumNous/new-api/service/requestrecord"
 	storageService "github.com/QuantumNous/new-api/service/storage"
 	_ "github.com/QuantumNous/new-api/setting/performance_setting"
 	"github.com/QuantumNous/new-api/setting/ratio_setting"
@@ -161,6 +162,7 @@ func main() {
 	// schedules and executes them. Master-only execution and the UpdateTask
 	// switch are enforced inside the runner and each handler's Enabled().
 	controller.RegisterScheduledSystemTasks()
+	requestrecord.Start()
 	if err := storageService.StartRequestSnapshotWorkers(); err != nil {
 		common.SysError("request snapshot workers unavailable: " + err.Error())
 	}
@@ -276,6 +278,9 @@ func main() {
 	}
 	if err := assetLibraryService.StopAssetRequestLogWriter(ctx); err != nil {
 		common.SysError(fmt.Sprintf("asset request log writer shutdown: %v", err))
+	}
+	if err := requestrecord.Stop(ctx); err != nil {
+		common.SysError("request record shutdown: " + err.Error())
 	}
 	// 内存中的看板数据保存入库，避免重启丢失未落库数据 (issue #5679)
 	if common.DataExportEnabled {

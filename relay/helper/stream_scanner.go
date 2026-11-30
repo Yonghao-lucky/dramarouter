@@ -16,6 +16,7 @@ import (
 	"github.com/QuantumNous/new-api/logger"
 	relaycommon "github.com/QuantumNous/new-api/relay/common"
 	"github.com/QuantumNous/new-api/service"
+	"github.com/QuantumNous/new-api/service/requestrecord"
 	"github.com/QuantumNous/new-api/setting/operation_setting"
 
 	"github.com/bytedance/gopkg/util/gopool"
@@ -333,6 +334,7 @@ func StreamScannerHandler(c *gin.Context, resp *http.Response, info *relaycommon
 	if endReason != relaycommon.StreamEndReasonNone {
 		info.StreamStatus.SetEndReason(endReason, endError)
 	}
+	requestrecord.SetStreamEnd(c, string(info.StreamStatus.EndReason), info.StreamStatus.EndError)
 	if info.StreamStatus.IsNormalEnd() && !info.StreamStatus.HasErrors() {
 		logger.LogInfo(c, fmt.Sprintf("stream ended: %s", info.StreamStatus.Summary()))
 	} else {

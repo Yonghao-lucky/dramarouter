@@ -56,6 +56,14 @@ const defaultOperationsSettings: OperationsSettings = {
   'perf_metrics_setting.flush_interval': 5,
   'perf_metrics_setting.bucket_time': 'hour',
   'perf_metrics_setting.retention_days': 0,
+  'request_record_setting.enabled': false,
+  'request_record_setting.record_response_body': true,
+  'request_record_setting.retention_days': 7,
+  'request_record_setting.max_total_gb': 300,
+  'request_record_setting.min_free_disk_gb': 50,
+  'request_record_setting.max_body_mb': 5,
+  'request_record_setting.memory_budget_mb': 512,
+  'request_record_setting.redact_headers': true,
 }
 
 export function OperationsSettings() {
