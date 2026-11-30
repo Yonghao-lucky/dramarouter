@@ -3,6 +3,7 @@ package router
 import (
 	"github.com/QuantumNous/new-api/controller"
 	"github.com/QuantumNous/new-api/middleware"
+	"github.com/QuantumNous/new-api/service/requestrecord"
 
 	"github.com/gin-gonic/gin"
 )
@@ -14,6 +15,7 @@ import (
 func SetVideoRouter(router *gin.Engine) {
 	videoSharedRouter := router.Group("/v1")
 	videoSharedRouter.Use(middleware.RouteTag("relay"))
+	videoSharedRouter.Use(requestrecord.Middleware())
 	videoSharedRouter.Use(middleware.TokenAuth())
 	videoSharedRouter.Use(middleware.SystemPerformanceCheck())
 	videoSharedRouter.POST(
@@ -38,6 +40,7 @@ func SetVideoRouter(router *gin.Engine) {
 
 	videoV1WriteRouter := router.Group("/v1")
 	videoV1WriteRouter.Use(middleware.RouteTag("relay"))
+	videoV1WriteRouter.Use(requestrecord.Middleware())
 	videoV1WriteRouter.Use(middleware.TokenAuth(), middleware.Distribute())
 	{
 		videoV1WriteRouter.POST("/videos/:video_id/remix", controller.RelayTask)
@@ -58,6 +61,7 @@ func SetVideoRouter(router *gin.Engine) {
 	volcNativeWriteRouter := router.Group("/api/v3")
 	volcNativeWriteRouter.Use(middleware.RouteTag("relay"))
 	volcNativeWriteRouter.Use(middleware.SystemPerformanceCheck())
+	volcNativeWriteRouter.Use(requestrecord.Middleware())
 	volcNativeWriteRouter.Use(middleware.TokenAuth())
 	volcNativeWriteRouter.Use(middleware.ModelRequestRateLimit())
 	{
