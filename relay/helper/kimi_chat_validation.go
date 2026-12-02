@@ -156,10 +156,57 @@ func validateKimiResponseFormat(raw json.RawMessage) error {
 		if len(format.JsonSchema) == 0 || string(format.JsonSchema) == "null" {
 			return errors.New("json_schema is required when type is json_schema")
 		}
-		return nil
+		return validateKimiJSONSchemaBody(format.JsonSchema)
 	default:
 		return errors.New("response_format.type must be text, json_object or json_schema")
 	}
+}
+
+// validateKimiJSONSchemaBody checks the json_schema object the way the upstream
+// reports it: it must be an object, and a present schema must be an object.
+func validateKimiJSONSchemaBody(raw json.RawMessage) error {
+	var body struct {
+		Schema json.RawMessage `json:"schema"`
+	}
+	if err := common.Unmarshal(raw, &body); err != nil {
+		return errors.New("response_format.json_schema must be an object")
+	}
+	if len(body.Schema) == 0 || string(body.Schema) == "null" {
+		return nil
+	}
+	var schema map[string]json.RawMessage
+	if err := common.Unmarshal(body.Schema, &schema); err != nil {
+		return errors.New("response_format.json_schema.schema must be an object")
+	}
+	typeRaw, ok := schema["type"]
+	if !ok {
+		return nil
+	}
+	return validateKimiSchemaType(typeRaw)
+}
+
+// validateKimiSchemaType accepts a single JSON Schema type name or an array of
+// them, matching the JSON Schema specification.
+func validateKimiSchemaType(raw json.RawMessage) error {
+	const invalid = "response_format.json_schema.schema.type is not a valid JSON Schema type"
+	validTypes := []string{"object", "array", "string", "number", "integer", "boolean", "null"}
+	var single string
+	if err := common.Unmarshal(raw, &single); err == nil {
+		if !slices.Contains(validTypes, single) {
+			return errors.New(invalid)
+		}
+		return nil
+	}
+	var multiple []string
+	if err := common.Unmarshal(raw, &multiple); err != nil {
+		return errors.New(invalid)
+	}
+	for _, name := range multiple {
+		if !slices.Contains(validTypes, name) {
+			return errors.New(invalid)
+		}
+	}
+	return nil
 }
 
 // validateKimiChatFieldsFromBody checks the Chat-only fields. It reads them as
