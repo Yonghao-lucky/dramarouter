@@ -1,6 +1,8 @@
 package openai
 
 import (
+	"bytes"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -329,6 +331,11 @@ func OpenaiHandler(c *gin.Context, info *relaycommon.RelayInfo, resp *http.Respo
 		return nil, types.NewOpenAIError(err, types.ErrorCodeReadResponseBodyFailed, http.StatusInternalServerError)
 	}
 	logger.LogDebug(c, "upstream response body: %s", responseBody)
+	// An HTTP 200 with no body is an upstream fault, not a server bug. Report it
+	// as a bad gateway so clients do not mistake it for a request error.
+	if len(bytes.TrimSpace(responseBody)) == 0 {
+		return nil, types.NewOpenAIError(errors.New("upstream returned an empty response body"), types.ErrorCodeEmptyResponse, http.StatusBadGateway)
+	}
 	// Unmarshal to simpleResponse
 	if info.ChannelType == constant.ChannelTypeOpenRouter && info.ChannelOtherSettings.IsOpenRouterEnterprise() {
 		// 尝试解析为 openrouter enterprise
